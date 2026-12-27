@@ -64,4 +64,4 @@ function floorDone() {
 }
 function best(r) { const b = G.un.best || { floor: 0, cash: 0 }, n = r.cash > b.cash; G.un.best = { floor: Math.max(b.floor, r.floor), cash: Math.max(b.cash, r.cash) }; return n; }
 function runCard(e) { const r = G.run, old = G.un.best && G.un.best.cash || 0, n = best(r) || r.cash >= old && r.cash > 0; save(); $('reg').innerHTML = `<tr><th>Floor</th><th>Money</th><th>Best</th></tr><tr><td>${r.floor}</td><td>$${r.cash}</td><td>$${G.un.best.cash}</td></tr>`; $('cb').textContent = (n ? 'New best. ' : '') + (IN.touch ? 'Tap' : 'Press a key') + ' to go again'; e.className = 'on'; A.p('type1', .7, { wet: .1 }); }
-function showBest() { const b = G.un && G.un.best; $('best').textContent = b && b.floor ? `floor ${b.floor}, $${b.cash}` : ''; }
+function showBest() { const b = G.un && G.un.best; $('best').textContent = b && b.floor ? `floor ${b.floor}, $${b.cash}` : ''; shadeLabel(); }

@@ -18,7 +18,10 @@ To host it on GitHub Pages: Settings, Pages, deploy from a branch, `main`, `/ (r
 
 ## Modes
 
+![The Shadow](docs/shadow.jpg)
+
 - **Story**: 20 chapters, six of them flat-out chases
+- **The Shadow**: one brutal course and a 40-metre shadow behind you. Every death makes it shorter and the course easier
 - **Endless**: random floors, upgrades between them, best run saved
 - **Explore**: five separate rooms, each with its own monster. A code found in the story opens the original rooms
 
@@ -44,6 +47,7 @@ Contains flashing lights, jump scares and violence. "Less flashing and shaking" 
 | `js/game.js` | Map loading, player, the Concierge's AI, menus, saving |
 | `js/maps.js` | Story chapters |
 | `js/run.js`, `js/levels.js` | The chase engine, and the six chases |
+| `js/shadow.js` | The Shadow: its course, its body, how it shrinks |
 | `js/explore.js` | Explore mode and its monsters |
 | `js/endless.js` | Endless mode |
 | `js/fight.js` | Bottles, shelves, breaking free |

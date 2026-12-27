@@ -22,15 +22,15 @@ class Jaw {
     const one = v => toothMesh(o, v);
     for (let r = 0; r < o.rows; r++) for (let i = 0; i < o.n; i++) { const q = one(i * 7 + r); this.g.add(q); this.T.push({ q, r, a: (i + r * .5) / o.n * TAU, j: rnd(-.25, .25) }); }
     if (o.eye) { this.eye = mesh(b => b.geo(eyeTex(), new THREE.SphereGeometry(.062, 36, 26), 0, 0, 0, [.85, .8, .74])); this.g.add(this.eye); }
-    if (o.kind === 'hair') for (const s of [-1, 1]) this.g.add(mesh(b => { b.sph('eyewetb', s * .078, .045, .075, .056, [.03, .012, .008], { sy: 1.3, seg: 30 }); })); if (o.pupils) for (const s of [-1, 1]) this.g.add(mesh(b => b.sph('white', s * o.pupils[0], o.pupils[1], .098, .0065, [.95, 1, .97], { e: .8 })));
+    if (o.kind === 'hair') for (const s of [-1, 1]) this.g.add(mesh(b => { b.sph('eyewetb', s * .078, .045, .075, .056, [.03, .012, .008], { sy: 1.3, seg: 30 }); })); if (o.pupils) for (const s of [-1, 1]) this.g.add(mesh(b => b.sph('white', s * o.pupils[0], o.pupils[1], o.pz || .098, o.pr || .0065, [.95, 1, .97], { e: o.pe || .8, seg: 20 })));
     this.g.position.y = o.at; this.set(0, 0);
   }
   set(k, wob) { // k: 0 shut, 1 torn open
-    const o = this.o, R = this.rest, P = this.m.geometry.attributes.position, C = this.m.geometry.attributes.aTint, a = lerp(o.a0, o.a, k) * (1 + wob * .06), b = lerp(o.b0, o.b, k) * (1 - wob * .04), dr = o.drop * k, cy = o.y0 - dr * .45, D = o.r * (.35 + 1.1 * k);
+    const o = this.o, lip = o.lip || [.34, .022, .018], R = this.rest, P = this.m.geometry.attributes.position, C = this.m.geometry.attributes.aTint, a = lerp(o.a0, o.a, k) * (1 + wob * .06), b = lerp(o.b0, o.b, k) * (1 - wob * .04), dr = o.drop * k, cy = o.y0 - dr * .45, D = o.r * (.35 + 1.1 * k);
     for (let i = 0, j = 0; i < P.count; i++, j += 3) {
       let x = R[j], y = R[j + 1], z = R[j + 2], f = 1; if (y < o.y0) y -= dr * Math.min(1, (o.y0 - y) / (o.r * .8)); else y += dr * .25 * Math.min(1, (y - o.y0) / o.r);
       let q = 9; if (z > -o.r * .2) { const u = x / a, v = (y - cy) / b, an = Math.atan2(v, u); q = Math.hypot(u, v); if (q < 1) { const d = Math.sqrt(1 - q * q); z -= D * d * Math.min(1, z / (o.r * .3) + .4); f = q; } else if (q < 1.9) { const e = Math.exp(-(((q - 1.06) / .13) ** 2)), l = Math.exp(-(((q - 1.3) / .35) ** 2)); z += (.017 * e + .0022 * Math.sin(an * 17) * l) * k; } }
-      P.setXYZ(i, x, y, z); const w = clamp((1.22 - q) / .24, 0, 1) * Math.min(1, k * 3 + (o.kind === 'human' ? .4 : 0)), dk = q < 1 ? .05 + .95 * f ** 2.4 * (.7 + .3 * Math.sin(f * 34)) : 1; C.setXYZ(i, lerp(o.tint[0], .34 * dk, w), lerp(o.tint[1], .022 * dk, w), lerp(o.tint[2], .018 * dk, w));
+      P.setXYZ(i, x, y, z); const w = clamp((1.22 - q) / .24, 0, 1) * Math.min(1, k * 3 + (o.kind === 'human' ? .4 : 0)), dk = q < 1 ? .05 + .95 * f ** 2.4 * (.7 + .3 * Math.sin(f * 34)) : 1; C.setXYZ(i, lerp(o.tint[0], lip[0] * dk, w), lerp(o.tint[1], lip[1] * dk, w), lerp(o.tint[2], lip[2] * dk, w));
     }
     P.needsUpdate = C.needsUpdate = true; this.m.geometry.computeVertexNormals(); this.cy = cy;
     for (const t of this.T) { const s = 1 - t.r * .17, x = Math.cos(t.a) * a * s, y = Math.sin(t.a) * b * s, zz = Math.sqrt(Math.max(.05, 1 - ((x * x) + ((cy + y) / (o.long || 1.46)) ** 2) / (o.r * o.r))) * o.r; t.q.position.set(x, cy + y, zz * .93 - t.r * .035 * k - .004); t.q.rotation.set(0, 0, Math.atan2(y * a / b, x * b / a) - Math.PI / 2 + t.j + wob * .16 * Math.sin(t.a * 5)); t.q.rotateX((o.kind === 'human' ? .1 : .5) * (1 - .4 * k)); t.q.visible = k > .06; t.q.scale.setScalar(Math.min(1, .3 + k)); }

@@ -196,4 +196,4 @@ function exploreDef(name) {
 
 /* ---------- in and out of the mode ---------- */
 function startExplore() { G.story = JSON.parse(JSON.stringify(Object.assign(snap(), { map: G.savedMap }))); G.ex = { orig: null }; G.run = null; G.inv = new Set(['knob']); G.flags = {}; G.done = {}; G.learned = {}; G.heat = {}; G.tries = {}; G.knobLost = 0; enter('annex'); }
-function toTitle() { save(); G.run = null; if (G.ex) { const un = G.un, set = G.set, s = G.story; G.ex = null; restore(Object.assign({}, s, { un, set })); } else G.savedMap = MAPS[G.map] && (MAPS[G.map].n || G.map === 'stop') ? G.map : G.savedMap; G.noTorch = false; G.leaving = 0; UI.close(); UI.card(null); hush(); A.chase = 0; A.amb({ wind: .1, hum: .1 }); showTitle(); }
+function toTitle() { save(); G.run = null; G.sh = 0; U.uMonR.value = .5; document.body.classList.remove('run'); if (G.ex) { const un = G.un, set = G.set, s = G.story; G.ex = null; restore(Object.assign({}, s, { un, set })); } else G.savedMap = MAPS[G.map] && (MAPS[G.map].n || G.map === 'stop') ? G.map : G.savedMap; G.noTorch = false; G.leaving = 0; UI.close(); UI.card(null); hush(); A.chase = 0; A.amb({ wind: .1, hum: .1 }); showTitle(); }
