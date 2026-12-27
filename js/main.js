@@ -1,0 +1,22 @@
+// Dead Run - start-up, menus and the frame loop
+{
+  let ok = true; try { R.init($('cv')); } catch (e) { ok = false; $('go').textContent = 'This browser cannot show 3D'; }
+  let d = null; try { d = JSON.parse(localStorage.getItem(SAVE)); } catch (e) { }
+  const boot = async hot => {
+    if (!ok) return; try { await loadAssets(p => $('go').textContent = `Loading ${Math.round(p * 100)}%`); } catch (e) { $('go').textContent = 'Could not load. Reload the page'; return; }
+    for (const [i, k] of [['menub', 'pause'], ['back', 'back'], ['obji', 'notes'], ['unseen', 'hide'], ['pkb', 'pick'], ['torch', 'torch'], ['tapi', 'hand'], ['aim', 'arrow']]) $(i).innerHTML = icon(k); $('crt').onclick = () => { $('crs').innerHTML = ''; $('cred').className = 'panel on'; }; restore(hot && hot.map ? hot : d);
+    { const t = Tex.get('detail'); t.keep = 1; t.map.minFilter = THREE.LinearMipmapLinearFilter; U.tDt.value = t.map; } M = new Monster(); M2 = new Monster(); R.scene.add(M.g, M2.g); KNOBM = mesh(knobGeo); KNOBM.on = 1; KNOBM.visible = false; KNOBM.scale.setScalar(1.6); R.scene.add(KNOBM);
+    title(); bindInput();
+    $('cont').onclick = () => begin(() => enter(G.savedMap)); $('go').disabled = false; $('go').textContent = 'New game'; $('exp').hidden = false; $('exp').onclick = () => begin(startExplore); $('end').hidden = false; $('end').onclick = () => begin(startEndless);
+    $('go').onclick = () => begin(() => { const r = G.reached; Object.assign(G, { inv: new Set(), flags: {}, done: {}, learned: {}, heat: {}, tries: {}, deaths: 0, played: 0, turns: { l: 0, r: 0 }, reached: r, knobLost: 0 }); enter('lobby'); });
+    const S = G.set, bind = (id, k, f) => { const e = $(id); e.value = S[k]; e.oninput = () => { S[k] = +e.value; f && f(S[k]); save(); }; }; bind('ss', 'sens'); bind('sb', 'bri'); bind('sv', 'vol', v => A.setVol(v)); A.vol = S.vol; for (const id of ['sc', 'tc']) { $(id).checked = S.calm; $(id).onchange = e => { S.calm = $('sc').checked = $('tc').checked = e.target.checked; }; } if (matchMedia('(prefers-reduced-motion:reduce)').matches && !d) S.calm = $('sc').checked = $('tc').checked = true;
+    $('mback').onclick = () => { UI.close(); toRoom(G.ex.orig ? 'wing' : 'annex'); }; $('mhome').onclick = () => toTitle(); $('mres').onclick = () => UI.close(); $('mre').onclick = () => { UI.close(); const m = G.map; m === 'stop' ? goto('checkout', { t: .3 }) : ORDER.includes(m) && startAt(m); }; $('crb').onclick = () => { $('cred').className = 'panel'; if (G.mode === 'title') return; G.savedMap = null; showTitle();  };
+    if (matchMedia('(pointer:coarse)').matches) document.body.classList.add('touch'), $('how').textContent = 'Left thumb moves, push it out to run. Right thumb looks. Turn your phone sideways and wear headphones. Flashing lights, jump scares, violence.'; else $('how').textContent = 'WASD, Shift to run, E to use, G to throw, Q to look back. Wear headphones. Flashing lights, jump scares, violence.';
+    let last = performance.now(), slow = 0, fast = 0; const loop = now => { if (!window.TEST) requestAnimationFrame(loop); const dt = Math.min(.05, (now - last) / 1000), raw = now - last; last = now; step(dt); R.draw(); if (raw < 200) { slow = raw > 38 ? slow + 1 : Math.max(0, slow - .5); if (slow > 45) { R.slower(); slow = 0; } } }; requestAnimationFrame(loop);
+    document.addEventListener('visibilitychange', () => { if (document.hidden && G.mode === 'play' && (ORDER.includes(G.map) || G.ex)) menu(); if (A.c) document.hidden ? A.c.suspend() : A.c.resume(); });
+  };
+  const title = window.showTitle = () => { document.body.classList.remove('ingame'); $('title').className = ''; const inv = G.inv, m = G.savedMap === 'lift' ? 'crawl' : G.savedMap === 'chair' ? 'boiler' : G.savedMap; G.savedMap = MAPS[m] && !MAPS[m].ex && !['title', 'home', 'after', 'newhotel'].includes(m) ? m : null; $('cont').hidden = !G.savedMap; showBest(); G.mode = 'title'; loadMap('title'); G.inv = inv; G.mode = 'title'; fadeIn(1.6); };
+  const begin = fn => { A.init(); $('title').className = 'off'; document.body.classList.add('ingame'); if (document.activeElement) document.activeElement.blur(); fn(); };
+  window.step = dt => { if (G.mode === 'title') { M.anim(dt, 0, 0); M.head.rotation.z = .25 + Math.sin(G.time * .5) * .2; U.uMon.value.set(M.x, 0, M.z); U.uMonR.value = .5; R.cam.position.x += Math.sin(G.time * .4) * .002; } update(dt); };
+  const h = window.claude && window.claude.hot; if (h && h.snapshot) h.snapshot(() => snap()); if (h && h.ready) h.ready(boot); else boot(h && h.data);
+}
